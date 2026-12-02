@@ -13,7 +13,8 @@ const eventSchema = new mongoose.Schema(
     date: { type: Date, required: true, set: parseDate, get: formatDate },
     time: { type: String, default: "" },
     location: { type: String, trim: true, default: "" },
-    description: { type: String, trim: true, maxlength: 500, default: "" }
+    description: { type: String, trim: true, maxlength: 500, default: "" },
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true }
   },
   { timestamps: true, toJSON: { getters: true }, id: false }
 );

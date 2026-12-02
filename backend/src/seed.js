@@ -1,14 +1,29 @@
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDatabase } from "./config/database.js";
 import { Event } from "./models/event-model.js";
+import { User } from "./models/user-model.js";
 import { seedEvents } from "./data/seed-events.js";
 
 await connectDatabase();
 
-// önce sil: iki kez çalışınca da 6 kayıt kalır
+// önce sil: iki kez çalışınca da aynı kayıtlar kalır
 await Event.deleteMany({});
-const created = await Event.insertMany(seedEvents);
-console.log(`${created.length} etkinlik eklendi`);
+await User.deleteMany({});
+
+// seed kullanıcısının parolası rastgele, veritabanında hash olarak durur
+const passwordHash = await bcrypt.hash(randomBytes(16).toString("hex"), 10);
+const seedUser = await User.create({
+  name: "Seed Kullanıcısı",
+  email: "seed@kampus.edu.tr",
+  passwordHash
+});
+
+const created = await Event.insertMany(
+  seedEvents.map((e) => ({ ...e, owner: seedUser._id }))
+);
+console.log(`1 kullanıcı, ${created.length} etkinlik eklendi`);
 
 await mongoose.disconnect();
